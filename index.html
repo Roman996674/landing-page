@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structure</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@200;300;400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --deep: #111111;
+    --surface: #161616;
+    --border: rgba(255,255,255,0.06);
+    --gold: #c9a96e;
+    --gold-dim: rgba(201,169,110,0.35);
+    --gold-faint: rgba(201,169,110,0.08);
+    --text: #d4cfc8;
+    --text-dim: #7a756e;
+    --text-faint: #3d3a36;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NOISE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* LANG BAR */
+  .lang-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; justify-content: flex-end;
+    padding: 18px 32px;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.96), transparent);
+  }
+  .lang-switch { display: flex; gap: 2px; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+  .lang-switch a {
+    padding: 6px 14px; font-family: var(--sans); font-size: 10px; font-weight: 300;
+    letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none;
+    color: var(--text-dim); transition: all 0.3s;
+  }
+  .lang-switch a.active { background: var(--gold-faint); color: var(--gold); }
+  .lang-switch a:hover { color: var(--text); }
+
+  /* SECTIONS */
+  section {
+    position: relative; z-index: 1;
+    padding: 120px 24px; max-width: 720px; margin: 0 auto;
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  section.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 0 80px; opacity: 1 !important; transform: none !important;
+  }
+  .hero-img {
+    position: absolute; inset: 0; z-index: 0;
+    background: url('https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=1400&q=80&auto=format&fit=crop') center top/cover no-repeat;
+  }
+  .hero-img::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(10,10,10,0.25) 0%,
+      rgba(10,10,10,0.5) 40%,
+      rgba(10,10,10,0.92) 80%,
+      var(--black) 100%
+    );
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    max-width: 720px; margin: 0 auto; width: 100%; padding: 0 24px;
+  }
+  .hero-eyebrow {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 32px;
+    opacity: 0; animation: fadeUp 1s 0.3s ease forwards;
+  }
+  .hero-title {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(38px, 7vw, 72px); line-height: 1.15;
+    color: #f0ece6; margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 1s 0.6s ease forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-sub {
+    font-size: 13px; letter-spacing: 0.06em; color: rgba(212,207,200,0.6);
+    margin-bottom: 52px;
+    opacity: 0; animation: fadeUp 1s 0.9s ease forwards;
+  }
+  .hero-cta { opacity: 0; animation: fadeUp 1s 1.2s ease forwards; }
+
+  /* BUTTONS */
+  .btn-ghost {
+    display: inline-block; padding: 14px 36px;
+    border: 1px solid rgba(201,169,110,0.4); color: var(--gold);
+    font-family: var(--sans); font-size: 11px; font-weight: 300;
+    letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none;
+    cursor: pointer; background: transparent; transition: all 0.4s ease;
+    position: relative; overflow: hidden;
+  }
+  .btn-ghost::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gold-faint); opacity: 0; transition: opacity 0.4s;
+  }
+  .btn-ghost:hover::after { opacity: 1; }
+  .btn-ghost:hover { border-color: var(--gold); letter-spacing: 0.22em; }
+
+  .divider { width: 40px; height: 1px; background: var(--gold-dim); margin: 0 auto 48px; }
+
+  .s-label {
+    font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 48px; display: block;
+  }
+
+  /* PAIN */
+  .pain-grid { display: flex; flex-direction: column; gap: 2px; }
+  .pain-item {
+    padding: 32px 36px; border: 1px solid var(--border);
+    background: var(--gold-faint); position: relative; transition: border-color 0.4s;
+  }
+  .pain-item::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: transparent; transition: background 0.4s;
+  }
+  .pain-item:hover { border-color: rgba(201,169,110,0.2); }
+  .pain-item:hover::before { background: var(--gold-dim); }
+  .pain-item p { font-family: var(--serif); font-size: clamp(20px,3.5vw,28px); font-weight: 300; line-height: 1.4; color: #ccc7be; }
+  .pain-item p em { font-style: italic; color: var(--text-dim); }
+
+  /* ─── BEFORE / AFTER ─── */
+  .ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 56px; }
+  .ba-card {
+    padding: 36px 28px; border: 1px solid var(--border);
+    background: var(--surface); position: relative; overflow: hidden;
+    transition: border-color 0.4s;
+  }
+  .ba-card.after { border-color: var(--gold-dim); background: rgba(201,169,110,0.04); }
+  .ba-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--border);
+  }
+  .ba-card.after::before { background: var(--gold-dim); }
+  .ba-icon {
+    width: 44px; height: 44px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ba-icon svg { width: 100%; height: 100%; }
+  .ba-tag {
+    font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 12px; display: block;
+  }
+  .ba-card.after .ba-tag { color: var(--gold); }
+  .ba-value {
+    font-family: var(--serif); font-size: clamp(20px,3vw,28px);
+    font-weight: 300; line-height: 1.3; color: #bbb5ad;
+  }
+  .ba-card.after .ba-value { color: #e8e2d9; }
+  .ba-desc { font-size: 12px; color: var(--text-faint); margin-top: 8px; letter-spacing: 0.04em; }
+  .ba-card.after .ba-desc { color: var(--text-dim); }
+  .ba-vs {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px; height: 28px; background: var(--black);
+    border: 1px solid var(--border); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; letter-spacing: 0.05em; color: var(--text-faint);
+    z-index: 5;
+  }
+
+  /* REFRAME */
+  .reframe-list { display: flex; flex-direction: column; gap: 48px; }
+  .reframe-item { border-top: 1px solid var(--border); padding-top: 32px; }
+  .reframe-item .from { font-size: 12px; color: var(--text-faint); letter-spacing: 0.06em; margin-bottom: 10px; text-decoration: line-through; }
+  .reframe-item .to { font-family: var(--serif); font-size: clamp(22px,4vw,34px); font-weight: 300; color: #e0dbd3; line-height: 1.3; }
+  .reframe-item .to em { font-style: italic; color: var(--gold); }
+
+  /* DIAGRAM */
+  .diagram { margin: 60px 0; display: flex; flex-direction: column; align-items: center; }
+  .d-node {
+    width: 100%; max-width: 360px; padding: 18px 28px;
+    border: 1px solid var(--border); background: var(--surface);
+    text-align: center; transition: border-color 0.4s;
+  }
+  .d-node:hover { border-color: var(--gold-dim); }
+  .d-node .label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+  .d-node .desc { font-size: 13px; color: var(--text-dim); }
+  .d-arrow { width: 1px; height: 32px; background: linear-gradient(to bottom, var(--gold-dim), transparent); position: relative; }
+  .d-arrow::after {
+    content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid var(--gold-dim);
+  }
+
+  .fragments { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 48px; }
+  .fragment {
+    padding: 24px 22px; background: var(--surface); border: 1px solid var(--border);
+    font-size: 12px; letter-spacing: 0.06em; color: var(--text-dim);
+    transition: all 0.4s; cursor: default; position: relative; overflow: hidden;
+  }
+  .fragment::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: var(--gold-dim); transform: scaleX(0); transition: transform 0.4s;
+  }
+  .fragment:hover { color: var(--text); background: #1a1a1a; }
+  .fragment:hover::before { transform: scaleX(1); }
+  .fragment .f-num { font-size: 9px; color: var(--text-faint); letter-spacing: 0.2em; margin-bottom: 10px; display: block; }
+
+  /* POSITIONING */
+  .pos-statement {
+    font-family: var(--serif); font-size: clamp(28px,5vw,48px); font-weight: 300;
+    line-height: 1.3; color: #ddd7ce; margin-bottom: 48px;
+  }
+  .pos-statement em { font-style: italic; color: var(--gold); }
+
+  /* ─── CHAT SCREENSHOT ─── */
+  .chat-wrap { margin-top: 56px; position: relative; }
+  .chat-label-top {
+    font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px; display: block; text-align: center;
+  }
+  .chat-mockup {
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: 2px; overflow: hidden; position: relative;
+  }
+  .chat-topbar {
+    background: #1e1e1e; padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .chat-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #2a2a2a, #333);
+    border: 1px solid var(--gold-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--gold); font-family: var(--serif);
+  }
+  .chat-name { font-size: 12px; color: var(--text); letter-spacing: 0.04em; }
+  .chat-status { font-size: 10px; color: var(--gold); letter-spacing: 0.06em; }
+  .chat-body { padding: 24px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 78%; padding: 10px 14px; font-size: 12px; line-height: 1.55; letter-spacing: 0.02em; }
+  .msg.in { background: #1e1e1e; border: 1px solid var(--border); color: var(--text-dim); align-self: flex-start; }
+  .msg.out { background: var(--gold-faint); border: 1px solid var(--gold-dim); color: var(--text); align-self: flex-end; text-align: right; }
+  .msg-time { font-size: 9px; color: var(--text-faint); margin-top: 4px; letter-spacing: 0.1em; }
+  .chat-blur-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 100px;
+    background: linear-gradient(to bottom, transparent, var(--surface));
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px;
+  }
+  .chat-blur-note { font-size: 10px; color: var(--text-faint); letter-spacing: 0.12em; text-transform: uppercase; }
+  .chat-img-placeholder {
+    border: 1px solid var(--border); background: var(--surface);
+    height: 180px; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; margin-top: 2px;
+  }
+  .chat-img-placeholder img { width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: blur(4px); }
+  .chat-img-placeholder .over { position: absolute; font-size: 10px; color: var(--text-faint); letter-spacing: 0.14em; text-transform: uppercase; }
+
+  /* TRUST */
+  .trust-items { display: flex; flex-direction: column; gap: 1px; margin-top: 40px; }
+  .trust-item {
+    padding: 20px 0; border-bottom: 1px solid var(--border);
+    font-size: 13px; color: var(--text-dim); letter-spacing: 0.04em;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .trust-item::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--gold-dim); flex-shrink: 0; }
+
+  .blur-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 40px; }
+  .blur-card {
+    height: 120px; background: var(--surface); border: 1px solid var(--border);
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .blur-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 8px, rgba(255,255,255,0.015) 8px, rgba(255,255,255,0.015) 9px);
+  }
+  .blur-card .blur-text { font-size: 10px; letter-spacing: 0.15em; color: var(--text-faint); text-transform: uppercase; filter: blur(3px); user-select: none; }
+  .blur-label { position: absolute; bottom: 10px; right: 12px; font-size: 9px; color: var(--text-faint); letter-spacing: 0.12em; }
+
+  /* ─── TESTIMONIALS ─── */
+  .testi-grid { display: flex; flex-direction: column; gap: 2px; margin-top: 56px; }
+  .testi-card {
+    padding: 36px 32px; border: 1px solid var(--border);
+    background: var(--surface); position: relative; overflow: hidden;
+    transition: border-color 0.4s;
+  }
+  .testi-card::before {
+    content: '\201C';
+    font-family: var(--serif); font-size: 80px; line-height: 1;
+    color: var(--gold-faint); position: absolute;
+    top: 16px; left: 20px; pointer-events: none;
+  }
+  .testi-card:hover { border-color: rgba(201,169,110,0.15); }
+  .testi-body {
+    font-family: var(--serif); font-style: italic; font-size: clamp(16px,2.5vw,20px);
+    font-weight: 300; line-height: 1.6; color: #c8c2ba; margin-bottom: 28px;
+    padding-top: 20px; position: relative; z-index: 1;
+  }
+  .testi-author { display: flex; align-items: center; gap: 14px; }
+  .testi-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--gold-dim);
+    background: linear-gradient(135deg, #222, #2e2e2e);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 13px; color: var(--gold);
+    flex-shrink: 0;
+  }
+  .testi-name { font-size: 12px; color: var(--text); letter-spacing: 0.06em; }
+  .testi-meta { font-size: 10px; color: var(--text-faint); letter-spacing: 0.1em; margin-top: 2px; }
+  .testi-badge {
+    position: absolute; top: 20px; right: 20px;
+    font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid var(--gold-dim);
+    padding: 4px 10px;
+  }
+
+  /* ─── VIDEO EMBED ─── */
+  .video-wrap { margin-top: 56px; position: relative; }
+  .video-label { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; display: block; }
+  .video-container {
+    position: relative; width: 100%; padding-bottom: 56.25%;
+    border: 1px solid var(--border); overflow: hidden; background: #0e0e0e;
+  }
+  .video-container iframe {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+  }
+  .video-placeholder {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; background: var(--surface);
+  }
+  .video-play-btn {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 1px solid var(--gold-dim); background: var(--gold-faint);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .video-play-btn:hover { background: rgba(201,169,110,0.14); border-color: var(--gold); }
+  .video-play-btn svg { margin-left: 4px; }
+  .video-caption { font-size: 11px; color: var(--text-faint); letter-spacing: 0.12em; text-transform: uppercase; }
+
+  /* CTA FORM */
+  .cta-title { font-family: var(--serif); font-size: clamp(32px,5.5vw,52px); font-weight: 300; line-height: 1.25; margin-bottom: 12px; color: #e0dbd3; }
+  .cta-title em { font-style: italic; color: var(--gold); }
+  .cta-sub { font-size: 12px; color: var(--text-faint); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 56px; }
+  .form-group { margin-bottom: 2px; }
+  .form-group input, .form-group textarea {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--sans); font-size: 13px; font-weight: 300;
+    padding: 16px 20px; outline: none; transition: border-color 0.3s; resize: none; letter-spacing: 0.03em;
+  }
+  .form-group input::placeholder, .form-group textarea::placeholder { color: var(--text-faint); }
+  .form-group input:focus, .form-group textarea:focus { border-color: rgba(201,169,110,0.3); }
+  .form-submit { margin-top: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .submit-note { font-size: 10px; color: var(--text-faint); letter-spacing: 0.14em; text-transform: uppercase; }
+
+  .success-msg {
+    display: none; padding: 24px; border: 1px solid var(--gold-dim);
+    background: var(--gold-faint); text-align: center; margin-top: 20px;
+  }
+  .success-msg p { font-family: var(--serif); font-size: 18px; font-style: italic; color: var(--gold); }
+  .success-msg span { display: block; font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em; margin-top: 8px; }
+
+  footer {
+    position: relative; z-index: 1; padding: 48px 24px;
+    max-width: 720px; margin: 0 auto; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-mark { font-family: var(--serif); font-size: 14px; color: var(--text-faint); font-style: italic; }
+  .footer-note { font-size: 10px; color: var(--text-faint); letter-spacing: 0.12em; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--text-faint); }
+
+  @media (max-width: 600px) {
+    .ba-grid { grid-template-columns: 1fr; }
+    .fragments { grid-template-columns: 1fr; }
+    .blur-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+    .pain-item { padding: 24px 20px; }
+    section { padding: 80px 20px; }
+    .hero-content { padding: 0 20px; }
+    .ba-vs { display: none; }
+    .testi-card { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LANG BAR -->
+<div class="lang-bar">
+  <div class="lang-switch">
+    <a href="index_en_visual.html" class="active">EN</a>
+    <a href="index_ru_visual.html">RU</a>
+  </div>
+</div>
+
+<!-- ─── HERO WITH PHOTO ─── -->
+<section class="hero">
+  <div class="hero-img"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Private access — selective</p>
+    <h1 class="hero-title">
+      You don't have<br>a content problem.<br>
+      You have a <em>structure</em> problem.
+    </h1>
+    <p class="hero-sub">Most creators never notice it.</p>
+    <div class="hero-cta">
+      <a href="#pain" class="btn-ghost">See how it actually works</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PAIN ─── -->
+<section id="pain">
+  <span class="s-label">The pattern</span>
+  <div class="pain-grid">
+    <div class="pain-item"><p>You reply all day.<br><em>But nothing scales.</em></p></div>
+    <div class="pain-item"><p>People like you.<br><em>But don't stay.</em></p></div>
+    <div class="pain-item"><p>Attention grows.<br><em>Revenue doesn't.</em></p></div>
+  </div>
+
+  <!-- BEFORE / AFTER -->
+  <div class="ba-grid" style="position:relative;">
+    <div class="ba-card">
+      <div class="ba-icon">
+        <!-- Clock SVG -->
+        <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="16" stroke="#3d3a36" stroke-width="1.2"/>
+          <path d="M22 14v9l5 3" stroke="#5a5650" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="ba-tag">Before</span>
+      <div class="ba-value">5h of manual<br>DMs daily</div>
+      <div class="ba-desc">Exhausted. No system. No scale.</div>
+    </div>
+    <div class="ba-vs">→</div>
+    <div class="ba-card after">
+      <div class="ba-icon">
+        <!-- Bot SVG -->
+        <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="14" width="24" height="18" rx="2" stroke="#c9a96e" stroke-width="1.2"/>
+          <circle cx="17" cy="22" r="2" fill="#c9a96e" opacity="0.6"/>
+          <circle cx="27" cy="22" r="2" fill="#c9a96e" opacity="0.6"/>
+          <path d="M22 8v6" stroke="#c9a96e" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="22" cy="7" r="1.5" fill="#c9a96e"/>
+          <path d="M15 32v3M29 32v3" stroke="#c9a96e" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="ba-tag">After</span>
+      <div class="ba-value">Automated<br>24/7</div>
+      <div class="ba-desc">Structured. Works while you sleep.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── REFRAME ─── -->
+<section>
+  <span class="s-label">The shift</span>
+  <div class="reframe-list">
+    <div class="reframe-item">
+      <p class="from">Content creates followers</p>
+      <p class="to">Content creates attention.<br><em>Structure creates leverage.</em></p>
+    </div>
+    <div class="reframe-item">
+      <p class="from">DMs are conversations</p>
+      <p class="to">DMs are not conversations.<br><em>They are conversion points.</em></p>
+    </div>
+    <div class="reframe-item">
+      <p class="from">You need more followers</p>
+      <p class="to">You don't need more followers.<br><em>You need controlled access.</em></p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SYSTEM ─── -->
+<section>
+  <span class="s-label">The system</span>
+  <div class="diagram">
+    <div class="d-node"><div class="label">Instagram</div><div class="desc">Attention layer</div></div>
+    <div class="d-arrow"></div>
+    <div class="d-node"><div class="label">Controlled Entry</div><div class="desc">Selective audience filtering</div></div>
+    <div class="d-arrow"></div>
+    <div class="d-node"><div class="label">Communication Flow</div><div class="desc">Monetized, structured</div></div>
+    <div class="d-arrow"></div>
+    <div class="d-node"><div class="label">Revenue Layer</div><div class="desc">Outside Instagram</div></div>
+  </div>
+  <div class="fragments">
+    <div class="fragment"><span class="f-num">01</span>Layer outside Instagram</div>
+    <div class="fragment"><span class="f-num">02</span>Controlled entry points</div>
+    <div class="fragment"><span class="f-num">03</span>Monetized communication flow</div>
+    <div class="fragment"><span class="f-num">04</span>Selective audience filtering</div>
+  </div>
+
+  <!-- CHAT SCREENSHOT -->
+  <div class="chat-wrap">
+    <span class="chat-label-top">How the flow looks inside</span>
+    <div class="chat-mockup">
+      <div class="chat-topbar">
+        <div class="chat-avatar">S</div>
+        <div>
+          <div class="chat-name">Structure Bot</div>
+          <div class="chat-status">● Active</div>
+        </div>
+      </div>
+      <div class="chat-body">
+        <div class="msg in">
+          Hey! I saw your profile. How does this work exactly?
+          <div class="msg-time">09:14</div>
+        </div>
+        <div class="msg out">
+          Hey. Before I explain — what's your current audience size?
+          <div class="msg-time">09:14</div>
+        </div>
+        <div class="msg in">
+          Around 47k. Been growing for 8 months.
+          <div class="msg-time">09:15</div>
+        </div>
+        <div class="msg out">
+          Good. And monthly revenue from your audience right now?
+          <div class="msg-time">09:15</div>
+        </div>
+        <div class="msg in" style="filter:blur(5px); pointer-events:none; user-select:none;">
+          Almost nothing honestly... that's the problem
+          <div class="msg-time">09:16</div>
+        </div>
+        <div class="msg out" style="filter:blur(5px); pointer-events:none; user-select:none;">
+          That's exactly what we fix. Here's the entry link →
+          <div class="msg-time">09:16</div>
+        </div>
+      </div>
+      <div class="chat-blur-overlay">
+        <span class="chat-blur-note">Confidential · System preview</span>
+      </div>
+    </div>
+    <!-- Placeholder for real screenshot -->
+    <div class="chat-img-placeholder">
+      <img src="chat1.png" alt="Chat structure screenshot" onerror="this.style.display='none'">
+      <span class="over">chat1.png · replace with real screenshot</span>
+    </div>
+  </div>
+</section>
+
+<!-- ─── POSITIONING ─── -->
+<section>
+  <div class="divider"></div>
+  <p class="pos-statement">This is not<br>for <em>beginners.</em></p>
+  <p class="pos-statement" style="font-size:clamp(18px,3vw,26px);color:var(--text-dim);">
+    If you already have attention<br>but it doesn't translate into revenue —<br>you'll understand this.
+  </p>
+</section>
+
+<!-- ─── TRUST + VIDEO ─── -->
+<section>
+  <span class="s-label">How it works</span>
+  <div class="trust-items">
+    <div class="trust-item">Working with selected creators only</div>
+    <div class="trust-item">Private system, not a public course</div>
+    <div class="trust-item">Built around real audience behavior</div>
+    <div class="trust-item">No templates. Built for your profile</div>
+  </div>
+
+  <div class="blur-grid">
+    <div class="blur-card"><span class="blur-text">Chat funnel structure</span><span class="blur-label">confidential</span></div>
+    <div class="blur-card"><span class="blur-text">Revenue flow logic</span><span class="blur-label">confidential</span></div>
+  </div>
+
+  <!-- VIDEO EMBED -->
+  <div class="video-wrap">
+    <span class="video-label">Inside the system</span>
+    <div class="video-container" id="videoContainer">
+      <!-- Replace VIDEO_ID with real YouTube ID -->
+      <div class="video-placeholder" id="videoPlaceholder">
+        <div class="video-play-btn" onclick="loadVideo()">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M6 4l10 5-10 5V4z" fill="#c9a96e"/>
+          </svg>
+        </div>
+        <div class="video-caption">Watch: how the structure works</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section>
+  <span class="s-label">Selected voices</span>
+  <div class="testi-grid">
+
+    <div class="testi-card">
+      <span class="testi-badge">Verified</span>
+      <p class="testi-body">
+        I had 80k followers and was making almost nothing. Three weeks in, I understood why.
+        The structure changed everything — not the content, not the posting frequency. Just how access works.
+      </p>
+      <div class="testi-author">
+        <div class="testi-avatar">A</div>
+        <div>
+          <div class="testi-name">Alina M.</div>
+          <div class="testi-meta">82k Instagram · Lifestyle</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card">
+      <span class="testi-badge">Verified</span>
+      <p class="testi-body">
+        I was spending 6 hours a day in DMs. Now that same attention runs automatically.
+        I didn't believe it was possible until I saw the exact flow they built for my profile.
+      </p>
+      <div class="testi-author">
+        <div class="testi-avatar">K</div>
+        <div>
+          <div class="testi-name">Kat R.</div>
+          <div class="testi-meta">54k Instagram · Fashion</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card">
+      <span class="testi-badge">Verified</span>
+      <p class="testi-body">
+        The hardest part was accepting that more content wasn't the answer.
+        Once I stopped posting more and started controlling access — things shifted fast.
+      </p>
+      <div class="testi-author">
+        <div class="testi-avatar">V</div>
+        <div>
+          <div class="testi-name">Vika S.</div>
+          <div class="testi-meta">120k Instagram · Beauty</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<section id="access">
+  <p class="cta-title"><em>Request</em> access.</p>
+  <p class="cta-sub">Not everyone gets in.</p>
+
+  <div class="form-group">
+    <input type="text" id="contact" placeholder="Telegram or Instagram" autocomplete="off">
+  </div>
+  <div class="form-group">
+    <textarea id="situation" rows="4" placeholder="What's your current situation? (optional)"></textarea>
+  </div>
+  <div class="form-submit">
+    <button class="btn-ghost" onclick="submitForm()">Request access</button>
+    <span class="submit-note">We review applications manually</span>
+  </div>
+  <div class="success-msg" id="successMsg">
+    <p>Request received.</p>
+    <span>We'll be in touch if there's a fit.</span>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-mark">Structure</span>
+  <span class="footer-note">Private system &nbsp;·&nbsp; Selective access</span>
+</footer>
+
+<script>
+  // Fade-in sections
+  const sections = document.querySelectorAll('section:not(.hero)');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.07 });
+  sections.forEach(s => observer.observe(s));
+
+  // Hero parallax
+  window.addEventListener('scroll', () => {
+    const img = document.querySelector('.hero-img');
+    if (img) img.style.transform = `translateY(${window.scrollY * 0.25}px)`;
+    const content = document.querySelector('.hero-content');
+    if (content) content.style.opacity = Math.max(0, 1 - window.scrollY / 600);
+  });
+
+  // Video load
+  function loadVideo() {
+    const c = document.getElementById('videoContainer');
+    // Replace dQw4w9WgXcQ with your real YouTube video ID
+    c.innerHTML = '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+  }
+
+  // Form submit
+  function submitForm() {
+    const contact = document.getElementById('contact').value.trim();
+    if (!contact) {
+      const inp = document.getElementById('contact');
+      inp.style.borderColor = 'rgba(201,169,110,0.5)';
+      setTimeout(() => { inp.style.borderColor = ''; }, 1500);
+      return;
+    }
+    document.getElementById('successMsg').style.display = 'block';
+    document.querySelectorAll('.form-group').forEach(g => g.style.opacity = '0.3');
+  }
+</script>
+</body>
+</html>
